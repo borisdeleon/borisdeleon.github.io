@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Sistema Veterinario</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome (Íconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #052994;
+            --secondary-color: #f8f9fa;
+            --sidebar-width: 250px;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            overflow-x: hidden;
+            color: #000 !important; /* Todo el texto en negro */
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+            margin-top: 100px;
+        }
+        .vet-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+        }
+        .sidebar {
+            background-color: #b8d4f0; /* Fondo claro */
+            min-height: 100vh;
+            color: #000; /* Texto negro */
+            width: var(--sidebar-width);
+            position: fixed;
+            z-index: 100;
+            transition: transform 0.3s;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar .nav-link {
+            color: rgba(0, 0, 0, 0.8);
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        .sidebar .nav-link:hover {
+            color: #000;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sidebar .nav-link.active {
+            color: #fff;
+            background-color: var(--primary-color);
+        }
+        .main-content {
+            padding: 20px;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s;
+        }
+        .card-dashboard {
+            transition: transform 0.3s;
+            cursor: pointer;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background-color: #88d0dd;
+            color: #080000; /* Texto negro */
+        }
+        .card-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .badge-pill {
+            border-radius: 10rem;
+        }
+        .sidebar-toggle {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 101;
+            display: none;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.7rem;
+            padding: 3px 6px;
+        }
+        .card-header {
+            font-weight: 600;
+            background-color: #e9ecef; /* Fondo gris claro */
+            color: #000; /* Texto negro */
+            border-bottom: 1px solid #dee2e6;
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+        }
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .table-hover tbody tr:hover {
+            background-color: rgba(78, 115, 223, 0.05);
+        }
+        .action-buttons .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        .today-highlight {
+            background-color: rgba(255, 193, 7, 0.2) !important;
+            border-left: 4px solid #ffc107;
+        }
+        .upcoming-appointment {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(78, 115, 223, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(78, 115, 223, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(78, 115, 223, 0); }
+        }
+        .stat-card-icon {
+            font-size: 2.5rem;
+            opacity: 0.7;
+            color: #000; /* Iconos en negro */
+        }
+        .report-card {
+            transition: all 0.3s;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .species-badge {
+            font-size: 0.8rem;
+            padding: 0.35em 0.65em;
+        }
+        .report-summary-card {
+            border-left: 4px solid var(--primary-color);
+        }
+      @media print {
+    body * {
+        visibility: hidden;
+    }
+    #ticket, #ticket * {
+        visibility: visible;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-family: 'Courier New', monospace !important;
+        font-size: 13px !important;
+        font-weight: bold !important;
+    }
+    #ticket {
+        width: 80mm !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 5px;
+        margin: 0;
+        border: none !important;
+    }
+    #ticket img {
+        display: block;
+        margin: 0 auto 8px auto;
+        max-width: 100px;
+        height: auto;
+    }
+    .ticket-header h4 {
+        font-size: 17px !important;
+        font-weight: bold !important;
+    }
+    .ticket-section {
+        font-size: 13px !important;
+    }
+    .ticket-footer {
+        font-size: 12px !important;
+    }
+}
+
+            #ticket {
+                width: 80mm !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                padding: 5px;
+                margin: 0;
+                border: none !important;
+            }
+            .ticket-header {
+                text-align: center;
+                border-bottom: 1px dashed #000;
+                padding-bottom: 5px;
+                margin-bottom: 5px;
+            }
+            .ticket-header h4 {
+                font-size: 16px !important;
+                font-weight: bold;
+                margin-bottom: 2px;
+            }
+            .ticket-section {
+                margin: 5px 0;
+                padding: 3px 0;
+                border-bottom: 1px dashed #000;
+            }
+            .ticket-footer {
+                margin-top: 10px;
+                padding-top: 5px;
+                border-top: 1px dashed #000;
+                text-align: center;
+            }
+            .text-center {
+                text-align: center !important;
+            }
+            .text-start {
+                text-align: left !important;
+            }
+            .mb-0 {
+                margin-bottom: 0 !important;
+            }
+            .mt-2 {
+                margin-top: 5px !important;
+            }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+        
+        /* Cambios de color para texto */
+        .card, .table, .form-control, .form-select, .btn {
+            color: #000 !important;
+        }
+        .text-white {
+            color: #000 !important;
+        }
+        .bg-primary, .bg-success, .bg-warning, .bg-info {
+            color: #000 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para mostrar/ocultar sidebar en móviles -->
+    <button class="btn btn-primary sidebar-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Login (Pantalla inicial) -->
+    <div id="login-page" class="container">
+        <div class="login-container">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-center py-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Logo VetCare" class="vet-logo">
+                    <h3 class="mt-3">VetCare</h3>
+                    <p class="mb-0">Sistema de Gestión Veterinaria</p>
+                </div>
+                <div class="card-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Usuario</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" class="form-control" id="username" placeholder="Ingrese su usuario" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" class="form-control" id="password" placeholder="Ingrese su contraseña" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i> Ingresar
+                        </button>
+                        <div class="mt-3 text-center">
+                            <p class="mb-0">Usuario: <strong>admin</strong></p>
+                            <p class="mb-0">Contraseña: <strong>admin</strong></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard (Pantalla principal después del login) -->
+    <div id="dashboard-page" class="d-none">
+        <div class="d-flex">
+            <!-- Sidebar -->
+            <div class="sidebar p-3">
+                <div class="text-center mb-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Logo VetCare" width="60" class="mb-2">
+                    <h4>VetCare</h4>
+                    <small>Sistema Veterinario</small>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard">
+                            <i class="fas fa-home me-2"></i> Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="mascotas">
+                            <i class="fas fa-paw me-2"></i> Mascotas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="clientes">
+                            <i class="fas fa-users me-2"></i> Clientes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="citas">
+                            <i class="fas fa-calendar-alt me-2"></i> Citas
+                            <span class="badge bg-danger notification-badge" id="citas-notification">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="recetas">
+                            <i class="fas fa-file-prescription me-2"></i> Recetas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="reportes">
+                            <i class="fas fa-chart-bar me-2"></i> Reportes
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link text-primary" href="#" id="logout-btn">
+                            <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content flex-grow-1">
+                <!-- Dashboard -->
+                <div id="dashboard-content">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-home me-2 text-primary"></i> Dashboard</h2>
+                        <div class="d-flex">
+                            <div class="me-2">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                    <input type="date" class="form-control" id="dashboard-date" value="">
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-primary" id="refresh-dashboard">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-3 mb-4">
+                            <div class="card card-dashboard">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h5 class="card-title">Mascotas</h5>
+                                            <p class="card-text fs-4 mb-0" id="total-mascotas">0</p>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-paw fa-3x stat-card-icon"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small><i class="fas fa-arrow-up me-1"></i> <span id="mascotas-trend">0%</span> desde ayer</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card card-dashboard">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h5 class="card-title">Clientes</h5>
+                                            <p class="card-text fs-4 mb-0" id="total-clientes">0</p>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-users fa-3x stat-card-icon"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small><i class="fas fa-arrow-up me-1"></i> <span id="clientes-trend">0%</span> desde ayer</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card card-dashboard">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h5 class="card-title">Citas Hoy</h5>
+                                            <p class="card-text fs-4 mb-0" id="total-citas-hoy">0</p>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-calendar-alt fa-3x stat-card-icon"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small><i class="fas fa-bell me-1"></i> <span id="citas-pendientes">0</span> pendientes</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card card-dashboard">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h5 class="card-title">Recetas</h5>
+                                            <p class="card-text fs-4 mb-0" id="total-recetas">0</p>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-file-prescription fa-3x stat-card-icon"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small><i class="fas fa-money-bill-wave me-1"></i> $<span id="ingresos-mes">0.00</span> este mes</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-calendar me-2"></i> Próximas Citas</span>
+                                    <button class="btn btn-sm btn-outline-primary" id="add-cita-btn">
+                                        <i class="fas fa-plus me-1"></i> Nueva
+                                    </button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Hora</th>
+                                                    <th>Mascota</th>
+                                                    <th>Motivo</th>
+                                                    <th>Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="proximas-citas">
+                                                <tr>
+                                                    <td colspan="4" class="text-center py-4">No hay citas programadas</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-paw me-2"></i> Mascotas Recientes</span>
+                                    <button class="btn btn-sm btn-outline-primary" id="add-mascota-btn">
+                                        <i class="fas fa-plus me-1"></i> Nueva
+                                    </button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Nombre</th>
+                                                    <th>Especie</th>
+                                                    <th>Edad</th>
+                                                    <th>Dueño</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="mascotas-recientes">
+                                                <tr>
+                                                    <td colspan="4" class="text-center py-4">No hay mascotas registradas</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-line me-2"></i> Actividad Reciente
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="activity-chart" height="100"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo de Mascotas -->
+                <div id="mascotas-content" class="d-none">
+                    <h2 class="mb-4"><i class="fas fa-paw me-2 text-primary"></i> Gestión de Mascotas</h2>
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-plus-circle me-2"></i> Registrar Nueva Mascota</span>
+                            <button class="btn btn-sm btn-outline-secondary" id="cancel-mascota-form" style="display: none;">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-mascota">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="mascota-nombre" class="form-label">Nombre</label>
+                                        <input type="text" class="form-control" id="mascota-nombre" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="mascota-especie" class="form-label">Especie</label>
+                                        <select class="form-select" id="mascota-especie" required>
+                                            <option value="">Seleccionar...</option>
+                                            <option value="Perro">Perro</option>
+                                            <option value="Gato">Gato</option>
+                                            <option value="Ave">Ave</option>
+                                            <option value="Roedor">Roedor</option>
+                                            <option value="Reptil">Reptil</option>
+                                            <option value="Otro">Otro</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="mascota-raza" class="form-label">Raza</label>
+                                        <input type="text" class="form-control" id="mascota-raza">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="mascota-edad" class="form-label">Edad (años)</label>
+                                        <input type="number" class="form-control" id="mascota-edad" min="0" max="30">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="mascota-duenio" class="form-label">Dueño</label>
+                                    <select class="form-select" id="mascota-duenio" required>
+                                        <option value="">Seleccionar cliente...</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i> Guardar Mascota
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-list me-2"></i> Lista de Mascotas
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Nombre</th>
+                                            <th>Especie</th>
+                                            <th>Raza</th>
+                                            <th>Edad</th>
+                                            <th>Dueño</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-mascotas">
+                                        <!-- Datos se cargan dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo de Clientes -->
+                <div id="clientes-content" class="d-none">
+                    <h2 class="mb-4"><i class="fas fa-users me-2 text-primary"></i> Gestión de Clientes</h2>
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-plus me-2"></i> Registrar Nuevo Cliente</span>
+                            <button class="btn btn-sm btn-outline-secondary" id="cancel-cliente-form" style="display: none;">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-cliente">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cliente-nombre" class="form-label">Nombre Completo</label>
+                                        <input type="text" class="form-control" id="cliente-nombre" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cliente-telefono" class="form-label">Teléfono</label>
+                                        <input type="tel" class="form-control" id="cliente-telefono">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cliente-email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="cliente-email">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cliente-direccion" class="form-label">Dirección</label>
+                                        <input type="text" class="form-control" id="cliente-direccion">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i> Guardar Cliente
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-list me-2"></i> Lista de Clientes
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Nombre</th>
+                                            <th>Teléfono</th>
+                                            <th>Email</th>
+                                            <th>Mascotas</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-clientes">
+                                        <!-- Datos se cargan dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo de Citas -->
+                <div id="citas-content" class="d-none">
+                    <h2 class="mb-4"><i class="fas fa-calendar-alt me-2 text-primary"></i> Gestión de Citas</h2>
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-plus-circle me-2"></i> Programar Nueva Cita</span>
+                            <button class="btn btn-sm btn-outline-secondary" id="cancel-cita-form" style="display: none;">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-cita">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cita-mascota" class="form-label">Mascota</label>
+                                        <select class="form-select" id="cita-mascota" required>
+                                            <option value="">Seleccionar mascota...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cita-fecha" class="form-label">Fecha y Hora</label>
+                                        <input type="datetime-local" class="form-control" id="cita-fecha" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="cita-motivo" class="form-label">Motivo</label>
+                                    <select class="form-select" id="cita-motivo" required>
+                                        <option value="">Seleccionar motivo...</option>
+                                        <option value="Consulta general">Consulta general</option>
+                                        <option value="Vacunación">Vacunación</option>
+                                        <option value="Control">Control</option>
+                                        <option value="Cirugía">Cirugía</option>
+                                        <option value="Urgencia">Urgencia</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i> Programar Cita
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-list me-2"></i> Calendario de Citas
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Mascota</th>
+                                            <th>Dueño</th>
+                                            <th>Motivo</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-citas">
+                                        <!-- Datos se cargan dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo de Recetas -->
+                <div id="recetas-content" class="d-none">
+                    <h2 class="mb-4"><i class="fas fa-file-prescription me-2 text-primary"></i> Gestión de Recetas</h2>
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-plus-circle me-2"></i> Generar Nueva Receta
+                        </div>
+                        <div class="card-body">
+                            <form id="form-receta">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="receta-mascota" class="form-label">Mascota</label>
+                                        <select class="form-select" id="receta-mascota" required>
+                                            <option value="">Seleccionar mascota...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="receta-fecha" class="form-label">Fecha</label>
+                                        <input type="date" class="form-control" id="receta-fecha" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="receta-diagnostico" class="form-label">Diagnóstico</label>
+                                    <textarea class="form-control" id="receta-diagnostico" rows="2" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="receta-medicamentos" class="form-label">Medicamentos</label>
+                                    <textarea class="form-control" id="receta-medicamentos" rows="3" required placeholder="Ej: Paracetamol 1 tableta cada 8 horas"></textarea>
+                                    <small class="text-muted">Separar cada medicamento con una línea nueva</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="receta-instrucciones" class="form-label">Instrucciones</label>
+                                    <textarea class="form-control" id="receta-instrucciones" rows="2" required placeholder="Ej: Repetir consulta en 1 semana"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="receta-monto" class="form-label">Monto del Servicio ($)</label>
+                                    <input type="number" class="form-control" id="receta-monto" step="0.01" min="0" required>
+                                </div>
+                                <div class="d-flex">
+                                    <button type="button" class="btn btn-primary me-2" id="btn-imprimir-receta">
+                                        <i class="fas fa-print me-2"></i> Imprimir Receta
+                                    </button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save me-2"></i> Guardar Receta
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Ticket de Receta (con logo) -->
+                    <div id="ticket" class="d-none">
+                        <div class="text-center">
+                            <div class="ticket-header">
+                                <!-- LOGO DE LA EMPRESA -->
+                                <img src="https://tse3.mm.bing.net/th/id/OIP.boH6grAhidWp6orBHRJ8wgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" 
+                                     alt="Logo Empresa" 
+                                     style="width:125px; height:auto; margin-bottom:5px;">
+                                
+                                <!-- ENCABEZADO DE LA EMPRESA -->
+                                <h4 class="mb-0">VetCare</h4>
+                                <p class="mb-0">Clínica Veterinaria Especializada</p>
+                                <p class="mb-0">Calle Veterinaria #123 - Tel: 555-1234</p>
+                                <p class="mb-0">RFC: VET123456789</p>
+                            </div>
+                            
+                            <div class="ticket-section">
+                                <p class="mb-1"><strong>RECETA VETERINARIA</strong></p>
+                                <p class="mb-0">No. <span id="ticket-id">001</span></p>
+                            </div>
+                            
+                            <div class="ticket-section text-start">
+                                <p class="mb-1"><strong>Fecha:</strong> <span id="ticket-fecha">17/07/2023</span></p>
+                                <p class="mb-1"><strong>Mascota:</strong> <span id="ticket-mascota">Max (Perro)</span></p>
+                                <p class="mb-1"><strong>Dueño:</strong> <span id="ticket-duenio">Juan Pérez</span></p>
+                            </div>
+                            
+                            <div class="ticket-section text-start">
+                                <p class="mb-1"><strong>Diagnóstico:</strong></p>
+                                <p class="mb-1" id="ticket-diagnostico">Control anual - Vacunación</p>
+                            </div>
+                            
+                            <div class="ticket-section text-start">
+                                <p class="mb-1"><strong>Medicamentos:</strong></p>
+                                <div id="ticket-medicamentos">
+                                    <p class="mb-1">- Paracetamol 1 tableta cada 8 hrs</p>
+                                    <p class="mb-1">- Vitaminas 1 vez al día</p>
+                                </div>
+                            </div>
+                            
+                            <div class="ticket-section text-start">
+                                <p class="mb-1"><strong>Instrucciones:</strong></p>
+                                <p class="mb-1" id="ticket-instrucciones">Repetir consulta en 1 mes</p>
+                            </div>
+                            
+                            <div class="ticket-section text-start">
+                                <p class="mb-1"><strong>Monto del Servicio:</strong></p>
+                                <p class="mb-1" id="ticket-monto">Q350.00 GTQ</p>
+                            </div>
+                            
+                            <div class="ticket-footer">
+                                <p class="mb-1">Firma del Veterinario</p>
+                                <div style="height: 40px; margin: 10px 0; border-bottom: 1px solid #000;"></div>
+                                <p class="mb-0"><strong>Dr. Roberto Martínez</strong></p>
+                                <p class="mb-0">Lic. Vet. 12345 - Ced. Prof. 987654</p>
+                                <p class="mb-0 mt-2">¡Gracias por su preferencia!</p>
+                                <p class="mb-0">Sistema VetCare - <span id="ticket-anio"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-list me-2"></i> Historial de Recetas
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Mascota</th>
+                                            <th>Dueño</th>
+                                            <th>Diagnóstico</th>
+                                            <th>Monto</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-recetas">
+                                        <!-- Datos se cargan dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo de Reportes -->
+                <div id="reportes-content" class="d-none">
+                    <h2 class="mb-4"><i class="fas fa-chart-bar me-2 text-primary"></i> Reportes y Estadísticas</h2>
+                    
+                    <!-- Filtros de reportes -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-filter me-2"></i> Filtros
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="reporte-tipo" class="form-label">Tipo de Reporte</label>
+                                    <select class="form-select" id="reporte-tipo">
+                                        <option value="general">Resumen General</option>
+                                        <option value="mascotas">Mascotas</option>
+                                        <option value="citas">Citas</option>
+                                        <option value="recetas">Recetas</option>
+                                        <option value="ingresos">Ingresos</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="reporte-fecha-inicio" class="form-label">Fecha Inicio</label>
+                                    <input type="date" class="form-control" id="reporte-fecha-inicio">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="reporte-fecha-fin" class="form-label">Fecha Fin</label>
+                                    <input type="date" class="form-control" id="reporte-fecha-fin">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="reporte-especie" class="form-label">Especie</label>
+                                    <select class="form-select" id="reporte-especie">
+                                        <option value="">Todas</option>
+                                        <option value="Perro">Perro</option>
+                                        <option value="Gato">Gato</option>
+                                        <option value="Ave">Ave</option>
+                                        <option value="Roedor">Roedor</option>
+                                        <option value="Reptil">Reptil</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="reporte-estado-cita" class="form-label">Estado Cita</label>
+                                    <select class="form-select" id="reporte-estado-cita">
+                                        <option value="">Todos</option>
+                                        <option value="pendiente">Pendiente</option>
+                                        <option value="confirmada">Confirmada</option>
+                                        <option value="completada">Completada</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3 d-flex align-items-end">
+                                    <button class="btn btn-primary w-100" id="generar-reporte">
+                                        <i class="fas fa-chart-bar me-2"></i> Generar Reporte
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Resumen de estadísticas -->
+                    <div class="row mb-4" id="resumen-estadisticas">
+                        <div class="col-md-4 mb-3">
+                            <div class="card report-card report-summary-card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="fas fa-paw me-2"></i> Mascotas</h5>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="mb-0" id="reporte-total-mascotas">0</h3>
+                                            <small class="text-muted">Total registradas</small>
+                                        </div>
+                                        <div id="especies-distribucion" class="text-end">
+                                            <!-- Se llena dinámicamente -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card report-card report-summary-card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="fas fa-calendar-alt me-2"></i> Citas</h5>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="mb-0" id="reporte-total-citas">0</h3>
+                                            <small class="text-muted">Total programadas</small>
+                                        </div>
+                                        <div id="estados-citas" class="text-end">
+                                            <!-- Se llena dinámicamente -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card report-card report-summary-card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="fas fa-file-invoice-dollar me-2"></i> Ingresos</h5>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h3 class="mb-0" id="reporte-total-ingresos">Q0.00</h3>
+                                            <small class="text-muted">Total generado</small>
+                                        </div>
+                                        <div id="tendencia-ingresos" class="text-end">
+                                            <!-- Se llena dinámicamente -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gráficos principales -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card report-card h-100">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-pie me-2"></i> Distribución por Especies
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="especies-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card report-card h-100">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-line me-2"></i> Tendencia de Citas
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="citas-tendencia-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabla de reporte detallado -->
+                    <div class="card report-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-table me-2"></i> Reporte Detallado</span>
+                            <button class="btn btn-sm btn-success" id="exportar-reporte">
+                                <i class="fas fa-file-excel me-1"></i> Exportar a Excel
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="tabla-reporte">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Fecha</th>
+                                            <th>Tipo</th>
+                                            <th>Detalle</th>
+                                            <th>Mascota</th>
+                                            <th>Cliente</th>
+                                            <th>Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cuerpo-reporte">
+                                        <!-- Datos se cargan dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle + Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (para exportar a Excel) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Script principal -->
+    <script>
+        // Clave para LocalStorage
+        const STORAGE_KEY = 'vetcare_system';
+
+        // Datos iniciales
+        const initialData = {
+            mascotas: [
+                { id: 1, nombre: "Max", especie: "Perro", raza: "Labrador", edad: 5, duenioId: 1 },
+                { id: 2, nombre: "Luna", especie: "Gato", raza: "Siamés", edad: 3, duenioId: 2 },
+                { id: 3, nombre: "Rocky", especie: "Perro", raza: "Bulldog", edad: 2, duenioId: 3 }
+            ],
+            clientes: [
+                { id: 1, nombre: "Juan Pérez", telefono: "555-1234", email: "juan@example.com", direccion: "Calle 123" },
+                { id: 2, nombre: "María García", telefono: "555-5678", email: "maria@example.com", direccion: "Avenida 456" },
+                { id: 3, nombre: "Carlos López", telefono: "555-9012", email: "carlos@example.com", direccion: "Boulevard 789" }
+            ],
+            citas: [
+                { id: 1, mascotaId: 1, fecha: new Date(new Date().setHours(10, 0, 0, 0)).toISOString(), motivo: "Control anual", estado: "confirmada" },
+                { id: 2, mascotaId: 2, fecha: new Date(new Date().setDate(new Date().getDate() + 1)).toISOString(), motivo: "Vacunación", estado: "pendiente" },
+                { id: 3, mascotaId: 3, fecha: new Date(new Date().setDate(new Date().getDate() - 1)).toISOString(), motivo: "Consulta", estado: "completada" }
+            ],
+            recetas: [
+                { 
+                    id: 1, 
+                    mascotaId: 1, 
+                    fecha: new Date().toISOString().split('T')[0], 
+                    diagnostico: "Control anual", 
+                    medicamentos: "Paracetamol 1 tableta cada 8 hrs\nVitaminas 1 vez al día", 
+                    instrucciones: "Repetir consulta en 1 mes",
+                    monto: 350.00
+                },
+                { 
+                    id: 2, 
+                    mascotaId: 2, 
+                    fecha: new Date(new Date().setDate(new Date().getDate() - 5)).toISOString().split('T')[0], 
+                    diagnostico: "Infección respiratoria", 
+                    medicamentos: "Antibiótico 1 tableta cada 12 hrs", 
+                    instrucciones: "Reposo y volver en 3 días",
+                    monto: 420.00
+                }
+            ]
+        };
+
+        function formatoQuetzal(valor) {
+            return valor.toLocaleString('es-GT', { style: 'currency', currency: 'GTQ' });
+        }
+
+        // Ejemplo de uso al generar el ticket:
+        let montoServicio = 350; // aquí tu valor dinámico
+        document.getElementById('ticket-monto').textContent = formatoQuetzal(montoServicio);
+
+        // Actualizar año automáticamente en el ticket
+        document.getElementById('ticket-anio').textContent = new Date().getFullYear();
+
+        // Cargar datos del LocalStorage o inicializar
+        function loadData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                return JSON.parse(data);
+            } else {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
+                return initialData;
+            }
+        }
+
+        // Guardar datos en LocalStorage
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Función para mostrar u ocultar páginas
+        function showPage(pageId) {
+            document.querySelectorAll('[id$="-content"]').forEach(page => {
+                page.classList.add('d-none');
+            });
+            document.getElementById(`${pageId}-content`).classList.remove('d-none');
+            
+            // Actualizar el menú activo
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            
+            // Actualizar datos específicos de la página
+            if (pageId === 'mascotas') {
+                loadMascotas();
+                loadClientesForSelect('mascota-duenio');
+            } else if (pageId === 'clientes') {
+                loadClientes();
+            } else if (pageId === 'citas') {
+                loadCitas();
+                loadMascotasForSelect('cita-mascota');
+                updateCitasNotification();
+            } else if (pageId === 'recetas') {
+                loadRecetas();
+                loadMascotasForSelect('receta-mascota');
+            } else if (pageId === 'dashboard') {
+                updateDashboardStats();
+                initActivityChart();
+            } else if (pageId === 'reportes') {
+                generarReporteGeneral();
+                initReportCharts();
+            }
+        }
+
+        // Función para generar receta
+        function generarReceta() {
+            const mascotaSelect = document.getElementById('receta-mascota');
+            if (!mascotaSelect.value) {
+                alert('Seleccione una mascota primero');
+                return;
+            }
+            
+            const selectedOption = mascotaSelect.options[mascotaSelect.selectedIndex].text;
+            const [nombreMascota, infoDuenio] = selectedOption.split(' - ');
+            
+            // Validar campos requeridos
+            if (!document.getElementById('receta-diagnostico').value || 
+                !document.getElementById('receta-medicamentos').value || 
+                !document.getElementById('receta-instrucciones').value) {
+                alert('Complete todos los campos requeridos');
+                return;
+            }
+            
+            // Llenar datos del ticket
+            const data = loadData();
+            document.getElementById('ticket-id').textContent = String(data.recetas.length + 1).padStart(3, '0');
+            document.getElementById('ticket-fecha').textContent = document.getElementById('receta-fecha').value || new Date().toLocaleDateString();
+            document.getElementById('ticket-mascota').textContent = nombreMascota;
+            document.getElementById('ticket-duenio').textContent = infoDuenio;
+            document.getElementById('ticket-diagnostico').textContent = document.getElementById('receta-diagnostico').value;
+            
+            // Formatear medicamentos
+            const medicamentos = document.getElementById('receta-medicamentos').value
+                .split('\n')
+                .filter(line => line.trim() !== '')
+                .map(med => `- ${med.trim()}`);
+            document.getElementById('ticket-medicamentos').innerHTML = medicamentos
+                .map(med => `<p class="mb-1">${med}</p>`)
+                .join('');
+            
+            document.getElementById('ticket-instrucciones').textContent = document.getElementById('receta-instrucciones').value;
+            
+            // Formatear monto
+            const monto = parseFloat(document.getElementById('receta-monto').value) || 0;
+            document.getElementById('ticket-monto').textContent = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(monto);
+
+            // Mostrar y imprimir
+            const ticket = document.getElementById('ticket');
+            document.getElementById('ticket-anio').textContent = new Date().getFullYear();
+
+            ticket.classList.remove('d-none');
+            
+            // Esperar un momento para que el DOM se actualice antes de imprimir
+            setTimeout(() => {
+                window.print();
+                ticket.classList.add('d-none');
+            }, 100);
+        }
+
+        // Función para imprimir receta existente
+        function imprimirRecetaExistente(recetaId) {
+            const data = loadData();
+            const receta = data.recetas.find(r => r.id === recetaId);
+            if (!receta) return;
+            
+            const mascota = data.mascotas.find(m => m.id === receta.mascotaId);
+            if (!mascota) return;
+            
+            const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+            
+            // Llenar datos del ticket
+            document.getElementById('ticket-id').textContent = String(receta.id).padStart(3, '0');
+            document.getElementById('ticket-fecha').textContent = receta.fecha;
+            document.getElementById('ticket-mascota').textContent = `${mascota.nombre} (${mascota.especie})`;
+            document.getElementById('ticket-duenio').textContent = duenio ? duenio.nombre : 'Sin dueño';
+            document.getElementById('ticket-diagnostico').textContent = receta.diagnostico;
+            
+            // Formatear medicamentos
+            const medicamentos = receta.medicamentos
+                .split('\n')
+                .filter(line => line.trim() !== '')
+                .map(med => `- ${med.trim()}`);
+            document.getElementById('ticket-medicamentos').innerHTML = medicamentos
+                .map(med => `<p class="mb-1">${med}</p>`)
+                .join('');
+            
+            document.getElementById('ticket-instrucciones').textContent = receta.instrucciones;
+            document.getElementById('ticket-monto').textContent = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(receta.monto);
+
+            // Mostrar y imprimir
+            const ticket = document.getElementById('ticket');
+            ticket.classList.remove('d-none');
+            
+            // Esperar un momento para que el DOM se actualice antes de imprimir
+            setTimeout(() => {
+                window.print();
+                ticket.classList.add('d-none');
+            }, 100);
+        }
+
+        // Cargar mascotas en tabla
+        function loadMascotas() {
+            const data = loadData();
+            const tabla = document.getElementById('tabla-mascotas');
+            tabla.innerHTML = '';
+            
+            if (data.mascotas.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="6" class="text-center py-4">No hay mascotas registradas</td></tr>';
+                return;
+            }
+            
+            data.mascotas.forEach(mascota => {
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${mascota.nombre}</td>
+                    <td>${mascota.especie}</td>
+                    <td>${mascota.raza || '-'}</td>
+                    <td>${mascota.edad || '-'}</td>
+                    <td>${duenio ? duenio.nombre : 'Sin dueño'}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-warning me-1" onclick="editarMascota(${mascota.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarMascota(${mascota.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+
+        // Cargar clientes en tabla
+        function loadClientes() {
+            const data = loadData();
+            const tabla = document.getElementById('tabla-clientes');
+            tabla.innerHTML = '';
+            
+            if (data.clientes.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="5" class="text-center py-4">No hay clientes registrados</td></tr>';
+                return;
+            }
+            
+            data.clientes.forEach(cliente => {
+                const mascotasCount = data.mascotas.filter(m => m.duenioId === cliente.id).length;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${cliente.nombre}</td>
+                    <td>${cliente.telefono || '-'}</td>
+                    <td>${cliente.email || '-'}</td>
+                    <td>${mascotasCount}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-warning me-1" onclick="editarCliente(${cliente.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarCliente(${cliente.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+
+        // Cargar citas en tabla
+        function loadCitas() {
+            const data = loadData();
+            const tabla = document.getElementById('tabla-citas');
+            tabla.innerHTML = '';
+            
+            if (data.citas.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="6" class="text-center py-4">No hay citas programadas</td></tr>';
+                return;
+            }
+            
+            // Ordenar citas por fecha
+            const citasOrdenadas = [...data.citas].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+            
+            citasOrdenadas.forEach(cita => {
+                const mascota = data.mascotas.find(m => m.id === cita.mascotaId);
+                if (!mascota) return;
+                
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                const fecha = new Date(cita.fecha);
+                const fechaStr = fecha.toLocaleDateString() + ' ' + fecha.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                const row = document.createElement('tr');
+                if (new Date().toDateString() === fecha.toDateString()) {
+                    row.classList.add('today-highlight');
+                }
+                row.innerHTML = `
+                    <td>${fechaStr}</td>
+                    <td>${mascota.nombre}</td>
+                    <td>${duenio ? duenio.nombre : 'Sin dueño'}</td>
+                    <td>${cita.motivo}</td>
+                    <td><span class="badge ${cita.estado === 'confirmada' ? 'bg-success' : cita.estado === 'pendiente' ? 'bg-warning text-dark' : 'bg-secondary'}">${cita.estado}</span></td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-warning me-1" onclick="editarCita(${cita.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarCita(${cita.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+
+        // Cargar recetas en tabla
+        function loadRecetas() {
+            const data = loadData();
+            const tabla = document.getElementById('tabla-recetas');
+            tabla.innerHTML = '';
+            
+            if (data.recetas.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="6" class="text-center py-4">No hay recetas registradas</td></tr>';
+                return;
+            }
+            
+            // Ordenar recetas por fecha (más recientes primero)
+            const recetasOrdenadas = [...data.recetas].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            recetasOrdenadas.forEach(receta => {
+                const mascota = data.mascotas.find(m => m.id === receta.mascotaId);
+                if (!mascota) return;
+                
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                const fecha = new Date(receta.fecha);
+                const fechaStr = fecha.toLocaleDateString();
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${fechaStr}</td>
+                    <td>${mascota.nombre}</td>
+                    <td>${duenio ? duenio.nombre : 'Sin dueño'}</td>
+                    <td>${receta.diagnostico.length > 30 ? receta.diagnostico.substring(0, 30) + '...' : receta.diagnostico}</td>
+                    <td>${new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(receta.monto)}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-primary me-1" onclick="imprimirRecetaExistente(${receta.id})">
+                            <i class="fas fa-print"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarReceta(${receta.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+
+        // Cargar clientes en select
+        function loadClientesForSelect(selectId) {
+            const data = loadData();
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Seleccionar cliente...</option>';
+            
+            data.clientes.forEach(cliente => {
+                const option = document.createElement('option');
+                option.value = cliente.id;
+                option.textContent = cliente.nombre;
+                select.appendChild(option);
+            });
+        }
+
+        // Cargar mascotas en select (formato: "Nombre (Especie) - Dueño")
+        function loadMascotasForSelect(selectId) {
+            const data = loadData();
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Seleccionar mascota...</option>';
+            
+            data.mascotas.forEach(mascota => {
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                const option = document.createElement('option');
+                option.value = mascota.id;
+                option.textContent = `${mascota.nombre} (${mascota.especie})${duenio ? ' - ' + duenio.nombre : ''}`;
+                select.appendChild(option);
+            });
+        }
+
+        // Funciones CRUD para mascotas
+        function guardarMascota(e) {
+            e.preventDefault();
+            const data = loadData();
+            const nuevoId = data.mascotas.length > 0 ? Math.max(...data.mascotas.map(m => m.id)) + 1 : 1;
+            
+            const nuevaMascota = {
+                id: nuevoId,
+                nombre: document.getElementById('mascota-nombre').value,
+                especie: document.getElementById('mascota-especie').value,
+                raza: document.getElementById('mascota-raza').value,
+                edad: parseInt(document.getElementById('mascota-edad').value) || null,
+                duenioId: parseInt(document.getElementById('mascota-duenio').value)
+            };
+            
+            data.mascotas.push(nuevaMascota);
+            saveData(data);
+            
+            alert('Mascota registrada correctamente');
+            document.getElementById('form-mascota').reset();
+            loadMascotas();
+            updateDashboardStats();
+        }
+
+        function editarMascota(id) {
+            const data = loadData();
+            const mascota = data.mascotas.find(m => m.id === id);
+            
+            if (mascota) {
+                document.getElementById('mascota-nombre').value = mascota.nombre;
+                document.getElementById('mascota-especie').value = mascota.especie;
+                document.getElementById('mascota-raza').value = mascota.raza || '';
+                document.getElementById('mascota-edad').value = mascota.edad || '';
+                document.getElementById('mascota-duenio').value = mascota.duenioId;
+                
+                // Cambiar el botón de guardar a actualizar
+                const form = document.getElementById('form-mascota');
+                form.onsubmit = function(e) {
+                    e.preventDefault();
+                    actualizarMascota(id);
+                };
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-sync me-2"></i> Actualizar Mascota';
+                submitBtn.classList.remove('btn-primary');
+                submitBtn.classList.add('btn-warning');
+                
+                // Mostrar botón de cancelar
+                document.getElementById('cancel-mascota-form').style.display = 'block';
+            }
+        }
+
+        function actualizarMascota(id) {
+            const data = loadData();
+            const index = data.mascotas.findIndex(m => m.id === id);
+            
+            if (index !== -1) {
+                data.mascotas[index] = {
+                    id: id,
+                    nombre: document.getElementById('mascota-nombre').value,
+                    especie: document.getElementById('mascota-especie').value,
+                    raza: document.getElementById('mascota-raza').value,
+                    edad: parseInt(document.getElementById('mascota-edad').value) || null,
+                    duenioId: parseInt(document.getElementById('mascota-duenio').value)
+                };
+                
+                saveData(data);
+                alert('Mascota actualizada correctamente');
+                
+                // Restaurar el formulario
+                const form = document.getElementById('form-mascota');
+                form.reset();
+                form.onsubmit = guardarMascota;
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i> Guardar Mascota';
+                submitBtn.classList.remove('btn-warning');
+                submitBtn.classList.add('btn-primary');
+                
+                // Ocultar botón de cancelar
+                document.getElementById('cancel-mascota-form').style.display = 'none';
+                
+                loadMascotas();
+                updateDashboardStats();
+            }
+        }
+
+        function eliminarMascota(id) {
+            if (confirm('¿Estás seguro de eliminar esta mascota?')) {
+                const data = loadData();
+                data.mascotas = data.mascotas.filter(m => m.id !== id);
+                
+                // También eliminar citas y recetas asociadas
+                data.citas = data.citas.filter(c => c.mascotaId !== id);
+                data.recetas = data.recetas.filter(r => r.mascotaId !== id);
+                
+                saveData(data);
+                alert('Mascota eliminada correctamente');
+                loadMascotas();
+                updateDashboardStats();
+            }
+        }
+
+        // Funciones CRUD para clientes
+        function guardarCliente(e) {
+            e.preventDefault();
+            const data = loadData();
+            const nuevoId = data.clientes.length > 0 ? Math.max(...data.clientes.map(c => c.id)) + 1 : 1;
+            
+            const nuevoCliente = {
+                id: nuevoId,
+                nombre: document.getElementById('cliente-nombre').value,
+                telefono: document.getElementById('cliente-telefono').value,
+                email: document.getElementById('cliente-email').value,
+                direccion: document.getElementById('cliente-direccion').value
+            };
+            
+            data.clientes.push(nuevoCliente);
+            saveData(data);
+            
+            alert('Cliente registrado correctamente');
+            document.getElementById('form-cliente').reset();
+            loadClientes();
+            updateDashboardStats();
+        }
+
+        function editarCliente(id) {
+            const data = loadData();
+            const cliente = data.clientes.find(c => c.id === id);
+            
+            if (cliente) {
+                document.getElementById('cliente-nombre').value = cliente.nombre;
+                document.getElementById('cliente-telefono').value = cliente.telefono || '';
+                document.getElementById('cliente-email').value = cliente.email || '';
+                document.getElementById('cliente-direccion').value = cliente.direccion || '';
+                
+                // Cambiar el botón de guardar a actualizar
+                const form = document.getElementById('form-cliente');
+                form.onsubmit = function(e) {
+                    e.preventDefault();
+                    actualizarCliente(id);
+                };
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-sync me-2"></i> Actualizar Cliente';
+                submitBtn.classList.remove('btn-primary');
+                submitBtn.classList.add('btn-warning');
+                
+                // Mostrar botón de cancelar
+                document.getElementById('cancel-cliente-form').style.display = 'block';
+            }
+        }
+
+        function actualizarCliente(id) {
+            const data = loadData();
+            const index = data.clientes.findIndex(c => c.id === id);
+            
+            if (index !== -1) {
+                data.clientes[index] = {
+                    id: id,
+                    nombre: document.getElementById('cliente-nombre').value,
+                    telefono: document.getElementById('cliente-telefono').value,
+                    email: document.getElementById('cliente-email').value,
+                    direccion: document.getElementById('cliente-direccion').value
+                };
+                
+                saveData(data);
+                alert('Cliente actualizado correctamente');
+                
+                // Restaurar el formulario
+                const form = document.getElementById('form-cliente');
+                form.reset();
+                form.onsubmit = guardarCliente;
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i> Guardar Cliente';
+                submitBtn.classList.remove('btn-warning');
+                submitBtn.classList.add('btn-primary');
+                
+                // Ocultar botón de cancelar
+                document.getElementById('cancel-cliente-form').style.display = 'none';
+                
+                loadClientes();
+                updateDashboardStats();
+            }
+        }
+
+        function eliminarCliente(id) {
+            const data = loadData();
+            const mascotasAsociadas = data.mascotas.filter(m => m.duenioId === id);
+            
+            if (mascotasAsociadas.length > 0) {
+                alert('No se puede eliminar el cliente porque tiene mascotas asociadas');
+                return;
+            }
+            
+            if (confirm('¿Estás seguro de eliminar este cliente?')) {
+                data.clientes = data.clientes.filter(c => c.id !== id);
+                saveData(data);
+                alert('Cliente eliminado correctamente');
+                loadClientes();
+                updateDashboardStats();
+            }
+        }
+
+        // Funciones CRUD para citas
+        function guardarCita(e) {
+            e.preventDefault();
+            const data = loadData();
+            const nuevoId = data.citas.length > 0 ? Math.max(...data.citas.map(c => c.id)) + 1 : 1;
+            
+            const nuevaCita = {
+                id: nuevoId,
+                mascotaId: parseInt(document.getElementById('cita-mascota').value),
+                fecha: document.getElementById('cita-fecha').value,
+                motivo: document.getElementById('cita-motivo').value,
+                estado: 'pendiente'
+            };
+            
+            data.citas.push(nuevaCita);
+            saveData(data);
+            
+            alert('Cita programada correctamente');
+            document.getElementById('form-cita').reset();
+            loadCitas();
+            updateDashboardStats();
+        }
+
+        function editarCita(id) {
+            const data = loadData();
+            const cita = data.citas.find(c => c.id === id);
+            
+            if (cita) {
+                document.getElementById('cita-mascota').value = cita.mascotaId;
+                document.getElementById('cita-fecha').value = cita.fecha.substring(0, 16);
+                document.getElementById('cita-motivo').value = cita.motivo;
+                
+                // Cambiar el botón de guardar a actualizar
+                const form = document.getElementById('form-cita');
+                form.onsubmit = function(e) {
+                    e.preventDefault();
+                    actualizarCita(id);
+                };
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-sync me-2"></i> Actualizar Cita';
+                submitBtn.classList.remove('btn-primary');
+                submitBtn.classList.add('btn-warning');
+                
+                // Mostrar botón de cancelar
+                document.getElementById('cancel-cita-form').style.display = 'block';
+            }
+        }
+
+        function actualizarCita(id) {
+            const data = loadData();
+            const index = data.citas.findIndex(c => c.id === id);
+            
+            if (index !== -1) {
+                data.citas[index] = {
+                    id: id,
+                    mascotaId: parseInt(document.getElementById('cita-mascota').value),
+                    fecha: document.getElementById('cita-fecha').value,
+                    motivo: document.getElementById('cita-motivo').value,
+                    estado: data.citas[index].estado // Mantener el estado actual
+                };
+                
+                saveData(data);
+                alert('Cita actualizada correctamente');
+                
+                // Restaurar el formulario
+                const form = document.getElementById('form-cita');
+                form.reset();
+                form.onsubmit = guardarCita;
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i> Programar Cita';
+                submitBtn.classList.remove('btn-warning');
+                submitBtn.classList.add('btn-primary');
+                
+                // Ocultar botón de cancelar
+                document.getElementById('cancel-cita-form').style.display = 'none';
+                
+                loadCitas();
+                updateDashboardStats();
+            }
+        }
+
+        function eliminarCita(id) {
+            if (confirm('¿Estás seguro de eliminar esta cita?')) {
+                const data = loadData();
+                data.citas = data.citas.filter(c => c.id !== id);
+                saveData(data);
+                alert('Cita eliminada correctamente');
+                loadCitas();
+                updateDashboardStats();
+            }
+        }
+
+        // Funciones CRUD para recetas
+        function guardarReceta(e) {
+            e.preventDefault();
+            const data = loadData();
+            const nuevoId = data.recetas.length > 0 ? Math.max(...data.recetas.map(r => r.id)) + 1 : 1;
+            
+            const nuevaReceta = {
+                id: nuevoId,
+                mascotaId: parseInt(document.getElementById('receta-mascota').value),
+                fecha: document.getElementById('receta-fecha').value || new Date().toISOString().split('T')[0],
+                diagnostico: document.getElementById('receta-diagnostico').value,
+                medicamentos: document.getElementById('receta-medicamentos').value,
+                instrucciones: document.getElementById('receta-instrucciones').value,
+                monto: parseFloat(document.getElementById('receta-monto').value) || 0
+            };
+            
+            data.recetas.push(nuevaReceta);
+            saveData(data);
+            
+            alert('Receta guardada correctamente');
+            document.getElementById('form-receta').reset();
+            loadRecetas();
+            updateDashboardStats();
+        }
+
+        function eliminarReceta(id) {
+            if (confirm('¿Estás seguro de eliminar esta receta?')) {
+                const data = loadData();
+                data.recetas = data.recetas.filter(r => r.id !== id);
+                saveData(data);
+                alert('Receta eliminada correctamente');
+                loadRecetas();
+                updateDashboardStats();
+            }
+        }
+
+        // Actualizar estadísticas del dashboard
+        function updateDashboardStats() {
+            const data = loadData();
+            
+            document.getElementById('total-mascotas').textContent = data.mascotas.length;
+            document.getElementById('total-clientes').textContent = data.clientes.length;
+            
+            // Contar citas para hoy
+            const hoy = new Date().toISOString().split('T')[0];
+            const citasHoy = data.citas.filter(cita => {
+                return cita.fecha.startsWith(hoy);
+            }).length;
+            document.getElementById('total-citas-hoy').textContent = citasHoy;
+            
+            document.getElementById('total-recetas').textContent = data.recetas.length;
+            
+            // Calcular ingresos del mes
+            const hoyFecha = new Date();
+            const mesActual = hoyFecha.getMonth();
+            const anioActual = hoyFecha.getFullYear();
+            
+            const ingresosMes = data.recetas
+                .filter(receta => {
+                    const fechaReceta = new Date(receta.fecha);
+                    return fechaReceta.getMonth() === mesActual && fechaReceta.getFullYear() === anioActual;
+                })
+                .reduce((sum, receta) => sum + receta.monto, 0);
+            
+            document.getElementById('ingresos-mes').textContent = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(ingresosMes);
+            
+            // Actualizar próximas citas
+            const citasList = document.getElementById('proximas-citas');
+            citasList.innerHTML = '';
+            
+            // Ordenar citas por fecha (próximas primero)
+            const citasOrdenadas = [...data.citas].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+            
+            const proximasCitas = citasOrdenadas.filter(cita => {
+                return new Date(cita.fecha) >= new Date();
+            }).slice(0, 5);
+            
+            if (proximasCitas.length === 0) {
+                citasList.innerHTML = '<tr><td colspan="4" class="text-center py-4">No hay citas programadas</td></tr>';
+            } else {
+                proximasCitas.forEach(cita => {
+                    const mascota = data.mascotas.find(m => m.id === cita.mascotaId);
+                    if (!mascota) return;
+                    
+                    const fecha = new Date(cita.fecha);
+                    const hora = fecha.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    
+                    const row = document.createElement('tr');
+                    if (new Date().toDateString() === fecha.toDateString()) {
+                        row.classList.add('today-highlight');
+                    }
+                    row.innerHTML = `
+                        <td>${hora}</td>
+                        <td>${mascota.nombre}</td>
+                        <td>${cita.motivo}</td>
+                        <td><span class="badge ${cita.estado === 'confirmada' ? 'bg-success' : cita.estado === 'pendiente' ? 'bg-warning text-dark' : 'bg-secondary'}">${cita.estado}</span></td>
+                    `;
+                    citasList.appendChild(row);
+                });
+            }
+            
+            // Actualizar mascotas recientes
+            const mascotasList = document.getElementById('mascotas-recientes');
+            mascotasList.innerHTML = '';
+            
+            // Ordenar mascotas por ID (más recientes primero)
+            const mascotasRecientes = [...data.mascotas].sort((a, b) => b.id - a.id).slice(0, 5);
+            
+            if (mascotasRecientes.length === 0) {
+                mascotasList.innerHTML = '<tr><td colspan="4" class="text-center py-4">No hay mascotas registradas</td></tr>';
+            } else {
+                mascotasRecientes.forEach(mascota => {
+                    const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${mascota.nombre}</td>
+                        <td>${mascota.especie}</td>
+                        <td>${mascota.edad || '-'} años</td>
+                        <td>${duenio ? duenio.nombre : 'Sin dueño'}</td>
+                    `;
+                    mascotasList.appendChild(row);
+                });
+            }
+            
+            // Actualizar notificación de citas
+            updateCitasNotification();
+        }
+        
+        // Actualizar notificación de citas pendientes
+        function updateCitasNotification() {
+            const data = loadData();
+            const citasPendientes = data.citas.filter(c => c.estado === 'pendiente').length;
+            document.getElementById('citas-notification').textContent = citasPendientes;
+        }
+        
+        // Inicializar gráfico de actividad
+        function initActivityChart() {
+            const ctx = document.getElementById('activity-chart').getContext('2d');
+            const data = loadData();
+            
+            // Obtener datos de los últimos 7 días
+            const dates = [];
+            const citasData = [];
+            const recetasData = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                dates.push(dateStr);
+                
+                // Contar citas para este día
+                const citasCount = data.citas.filter(c => c.fecha.startsWith(dateStr)).length;
+                citasData.push(citasCount);
+                
+                // Contar recetas para este día
+                const recetasCount = data.recetas.filter(r => r.fecha === dateStr).length;
+                recetasData.push(recetasCount);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: 'Citas',
+                            data: citasData,
+                            borderColor: '#4e73df',
+                            backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Recetas',
+                            data: recetasData,
+                            borderColor: '#1cc88a',
+                            backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==============================================
+        // FUNCIONES DEL MÓDULO DE REPORTES
+        // ==============================================
+
+        // Inicializar gráficos de reportes
+        function initReportCharts() {
+            const data = loadData();
+            
+            // Gráfico de distribución por especies
+            const especiesCtx = document.getElementById('especies-chart').getContext('2d');
+            const especiesData = {};
+            
+            data.mascotas.forEach(mascota => {
+                especiesData[mascota.especie] = (especiesData[mascota.especie] || 0) + 1;
+            });
+            
+            const especiesLabels = Object.keys(especiesData);
+            const especiesValues = Object.values(especiesData);
+            
+            new Chart(especiesCtx, {
+                type: 'pie',
+                data: {
+                    labels: especiesLabels,
+                    datasets: [{
+                        data: especiesValues,
+                        backgroundColor: [
+                            '#4e73df',
+                            '#1cc88a',
+                            '#36b9cc',
+                            '#f6c23e',
+                            '#e74a3b',
+                            '#858796'
+                        ],
+                        hoverBackgroundColor: [
+                            '#2e59d9',
+                            '#17a673',
+                            '#2c9faf',
+                            '#dda20a',
+                            '#be2617',
+                            '#6c757d'
+                        ],
+                        hoverBorderColor: "rgba(234, 236, 244, 1)",
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de tendencia de citas
+            const citasTendenciaCtx = document.getElementById('citas-tendencia-chart').getContext('2d');
+            const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const citasPorMes = Array(12).fill(0);
+            
+            data.citas.forEach(cita => {
+                const fecha = new Date(cita.fecha);
+                const mes = fecha.getMonth();
+                citasPorMes[mes]++;
+            });
+            
+            new Chart(citasTendenciaCtx, {
+                type: 'bar',
+                data: {
+                    labels: meses,
+                    datasets: [{
+                        label: 'Citas',
+                        data: citasPorMes,
+                        backgroundColor: '#4e73df',
+                        hoverBackgroundColor: '#2e59d9',
+                        borderColor: '#4e73df',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generar reporte general
+        function generarReporteGeneral() {
+            const data = loadData();
+            
+            // Actualizar resumen de estadísticas
+            document.getElementById('reporte-total-mascotas').textContent = data.mascotas.length;
+            document.getElementById('reporte-total-citas').textContent = data.citas.length;
+            
+            // Calcular total de ingresos
+            const totalIngresos = data.recetas.reduce((sum, receta) => sum + receta.monto, 0);
+            document.getElementById('reporte-total-ingresos').textContent = formatoQuetzal(totalIngresos);
+            
+            // Distribución por especies
+            const especiesDistribucion = {};
+            data.mascotas.forEach(mascota => {
+                especiesDistribucion[mascota.especie] = (especiesDistribucion[mascota.especie] || 0) + 1;
+            });
+            
+            const especiesContainer = document.getElementById('especies-distribucion');
+            especiesContainer.innerHTML = '';
+            
+            for (const [especie, count] of Object.entries(especiesDistribucion)) {
+                const porcentaje = Math.round((count / data.mascotas.length) * 100);
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-primary species-badge d-block mb-1';
+                badge.textContent = `${especie}: ${count} (${porcentaje}%)`;
+                especiesContainer.appendChild(badge);
+            }
+            
+            // Estados de citas
+            const estadosCitas = {};
+            data.citas.forEach(cita => {
+                estadosCitas[cita.estado] = (estadosCitas[cita.estado] || 0) + 1;
+            });
+            
+            const estadosContainer = document.getElementById('estados-citas');
+            estadosContainer.innerHTML = '';
+            
+            for (const [estado, count] of Object.entries(estadosCitas)) {
+                const porcentaje = Math.round((count / data.citas.length) * 100);
+                const badge = document.createElement('span');
+                let badgeClass = '';
+                
+                if (estado === 'pendiente') badgeClass = 'bg-warning text-dark';
+                else if (estado === 'confirmada') badgeClass = 'bg-success';
+                else if (estado === 'completada') badgeClass = 'bg-secondary';
+                
+                badge.className = `badge ${badgeClass} species-badge d-block mb-1`;
+                badge.textContent = `${estado}: ${count} (${porcentaje}%)`;
+                estadosContainer.appendChild(badge);
+            }
+            
+            // Tendencia de ingresos (últimos 3 meses)
+            const tendenciaContainer = document.getElementById('tendencia-ingresos');
+            tendenciaContainer.innerHTML = '';
+            
+            const hoy = new Date();
+            const mesesIngresos = [];
+            
+            for (let i = 2; i >= 0; i--) {
+                const fechaInicio = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+                const fechaFin = new Date(hoy.getFullYear(), hoy.getMonth() - i + 1, 0);
+                
+                const ingresosMes = data.recetas
+                    .filter(receta => {
+                        const fechaReceta = new Date(receta.fecha);
+                        return fechaReceta >= fechaInicio && fechaReceta <= fechaFin;
+                    })
+                    .reduce((sum, receta) => sum + receta.monto, 0);
+                
+                mesesIngresos.push(ingresosMes);
+            }
+            
+            const mesesNombres = [];
+            for (let i = 2; i >= 0; i--) {
+                const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+                mesesNombres.push(fecha.toLocaleString('es-GT', { month: 'short' }));
+            }
+            
+            const tendenciaText = document.createElement('small');
+            tendenciaText.className = 'text-muted';
+            tendenciaText.textContent = mesesNombres.map((mes, i) => `${mes}: ${formatoQuetzal(mesesIngresos[i])}`).join(' | ');
+            tendenciaContainer.appendChild(tendenciaText);
+            
+            // Llenar tabla de reporte detallado
+            const cuerpoReporte = document.getElementById('cuerpo-reporte');
+            cuerpoReporte.innerHTML = '';
+            
+            // Combinar todos los datos en un solo array para el reporte
+            const reporteData = [];
+            
+            // Agregar mascotas
+            data.mascotas.forEach(mascota => {
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                reporteData.push({
+                    id: mascota.id,
+                    fecha: new Date().toISOString().split('T')[0], // Fecha actual como aproximación
+                    tipo: 'Mascota',
+                    detalle: `${mascota.especie} - ${mascota.raza || 'Sin raza'} - ${mascota.edad || '?'} años`,
+                    mascota: mascota.nombre,
+                    cliente: duenio ? duenio.nombre : 'Sin dueño',
+                    monto: 0
+                });
+            });
+            
+            // Agregar citas
+            data.citas.forEach(cita => {
+                const mascota = data.mascotas.find(m => m.id === cita.mascotaId);
+                if (!mascota) return;
+                
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                const fecha = new Date(cita.fecha);
+                
+                reporteData.push({
+                    id: cita.id,
+                    fecha: fecha.toISOString().split('T')[0],
+                    tipo: 'Cita',
+                    detalle: `${cita.motivo} - ${cita.estado}`,
+                    mascota: mascota.nombre,
+                    cliente: duenio ? duenio.nombre : 'Sin dueño',
+                    monto: 0
+                });
+            });
+            
+            // Agregar recetas
+            data.recetas.forEach(receta => {
+                const mascota = data.mascotas.find(m => m.id === receta.mascotaId);
+                if (!mascota) return;
+                
+                const duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                
+                reporteData.push({
+                    id: receta.id,
+                    fecha: receta.fecha,
+                    tipo: 'Receta',
+                    detalle: receta.diagnostico,
+                    mascota: mascota.nombre,
+                    cliente: duenio ? duenio.nombre : 'Sin dueño',
+                    monto: receta.monto
+                });
+            });
+            
+            // Ordenar por fecha (más recientes primero)
+            reporteData.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            // Llenar la tabla
+            reporteData.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.fecha}</td>
+                    <td>${item.tipo}</td>
+                    <td>${item.detalle}</td>
+                    <td>${item.mascota}</td>
+                    <td>${item.cliente}</td>
+                    <td>${item.tipo === 'Receta' ? formatoQuetzal(item.monto) : '-'}</td>
+                `;
+                cuerpoReporte.appendChild(row);
+            });
+        }
+
+        // Función para generar reporte con filtros
+        function generarReporteConFiltros() {
+            const data = loadData();
+            const tipoReporte = document.getElementById('reporte-tipo').value;
+            const fechaInicio = document.getElementById('reporte-fecha-inicio').value;
+            const fechaFin = document.getElementById('reporte-fecha-fin').value;
+            const especie = document.getElementById('reporte-especie').value;
+            const estadoCita = document.getElementById('reporte-estado-cita').value;
+            
+            // Validar fechas
+            if (fechaInicio && fechaFin && new Date(fechaInicio) > new Date(fechaFin)) {
+                alert('La fecha de inicio no puede ser mayor a la fecha de fin');
+                return;
+            }
+            
+            // Filtrar datos según los filtros seleccionados
+            let datosFiltrados = [];
+            
+            if (tipoReporte === 'general') {
+                // Combinar todos los datos
+                datosFiltrados = [...data.mascotas, ...data.citas, ...data.recetas];
+            } else if (tipoReporte === 'mascotas') {
+                datosFiltrados = [...data.mascotas];
+            } else if (tipoReporte === 'citas') {
+                datosFiltrados = [...data.citas];
+            } else if (tipoReporte === 'recetas') {
+                datosFiltrados = [...data.recetas];
+            } else if (tipoReporte === 'ingresos') {
+                datosFiltrados = [...data.recetas];
+            }
+            
+            // Aplicar filtros adicionales
+            if (fechaInicio) {
+                const fechaInicioObj = new Date(fechaInicio);
+                datosFiltrados = datosFiltrados.filter(item => {
+                    const fechaItem = new Date(item.fecha || item.fechaCita || new Date());
+                    return fechaItem >= fechaInicioObj;
+                });
+            }
+            
+            if (fechaFin) {
+                const fechaFinObj = new Date(fechaFin);
+                datosFiltrados = datosFiltrados.filter(item => {
+                    const fechaItem = new Date(item.fecha || item.fechaCita || new Date());
+                    return fechaItem <= fechaFinObj;
+                });
+            }
+            
+            if (especie && tipoReporte !== 'ingresos') {
+                if (tipoReporte === 'mascotas') {
+                    datosFiltrados = datosFiltrados.filter(m => m.especie === especie);
+                } else if (tipoReporte === 'citas' || tipoReporte === 'recetas' || tipoReporte === 'general') {
+                    datosFiltrados = datosFiltrados.filter(item => {
+                        const mascota = data.mascotas.find(m => m.id === item.mascotaId);
+                        return mascota && mascota.especie === especie;
+                    });
+                }
+            }
+            
+            if (estadoCita && (tipoReporte === 'citas' || tipoReporte === 'general')) {
+                datosFiltrados = datosFiltrados.filter(c => c.estado === estadoCita);
+            }
+            
+            // Actualizar la tabla con los datos filtrados
+            const cuerpoReporte = document.getElementById('cuerpo-reporte');
+            cuerpoReporte.innerHTML = '';
+            
+            datosFiltrados.forEach(item => {
+                let tipo = '';
+                let detalle = '';
+                let mascotaNombre = '';
+                let clienteNombre = '';
+                let monto = 0;
+                let fecha = '';
+                
+                if (item.nombre) { // Es una mascota
+                    tipo = 'Mascota';
+                    detalle = `${item.especie} - ${item.raza || 'Sin raza'} - ${item.edad || '?'} años`;
+                    mascotaNombre = item.nombre;
+                    
+                    const duenio = data.clientes.find(c => c.id === item.duenioId);
+                    clienteNombre = duenio ? duenio.nombre : 'Sin dueño';
+                    
+                    fecha = new Date().toISOString().split('T')[0]; // Fecha actual como aproximación
+                    monto = 0;
+                } else if (item.motivo) { // Es una cita
+                    tipo = 'Cita';
+                    detalle = `${item.motivo} - ${item.estado}`;
+                    
+                    const mascota = data.mascotas.find(m => m.id === item.mascotaId);
+                    mascotaNombre = mascota ? mascota.nombre : 'Mascota eliminada';
+                    
+                    let duenio = null;
+                    if (mascota) {
+                        duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                    }
+                    clienteNombre = duenio ? duenio.nombre : 'Sin dueño';
+                    
+                    fecha = new Date(item.fecha).toISOString().split('T')[0];
+                    monto = 0;
+                } else if (item.diagnostico) { // Es una receta
+                    tipo = 'Receta';
+                    detalle = item.diagnostico;
+                    
+                    const mascota = data.mascotas.find(m => m.id === item.mascotaId);
+                    mascotaNombre = mascota ? mascota.nombre : 'Mascota eliminada';
+                    
+                    let duenio = null;
+                    if (mascota) {
+                        duenio = data.clientes.find(c => c.id === mascota.duenioId);
+                    }
+                    clienteNombre = duenio ? duenio.nombre : 'Sin dueño';
+                    
+                    fecha = item.fecha;
+                    monto = item.monto;
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${fecha}</td>
+                    <td>${tipo}</td>
+                    <td>${detalle}</td>
+                    <td>${mascotaNombre}</td>
+                    <td>${clienteNombre}</td>
+                    <td>${tipo === 'Receta' ? formatoQuetzal(monto) : '-'}</td>
+                `;
+                cuerpoReporte.appendChild(row);
+            });
+            
+            // Actualizar estadísticas resumidas con los datos filtrados
+            let totalMascotas = 0;
+            let totalCitas = 0;
+            let totalIngresos = 0;
+            
+            if (tipoReporte === 'general') {
+                totalMascotas = datosFiltrados.filter(item => item.nombre).length;
+                totalCitas = datosFiltrados.filter(item => item.motivo).length;
+                totalIngresos = datosFiltrados.filter(item => item.diagnostico).reduce((sum, receta) => sum + receta.monto, 0);
+            } else if (tipoReporte === 'mascotas') {
+                totalMascotas = datosFiltrados.length;
+            } else if (tipoReporte === 'citas') {
+                totalCitas = datosFiltrados.length;
+            } else if (tipoReporte === 'recetas' || tipoReporte === 'ingresos') {
+                totalIngresos = datosFiltrados.reduce((sum, receta) => sum + receta.monto, 0);
+            }
+            
+            document.getElementById('reporte-total-mascotas').textContent = totalMascotas;
+            document.getElementById('reporte-total-citas').textContent = totalCitas;
+            document.getElementById('reporte-total-ingresos').textContent = formatoQuetzal(totalIngresos);
+        }
+
+        // Exportar reporte a Excel
+        function exportarReporteExcel() {
+            const tabla = document.getElementById('tabla-reporte');
+            const rows = tabla.querySelectorAll('tr');
+            const data = [];
+            
+            // Obtener encabezados
+            const headers = [];
+            const ths = rows[0].querySelectorAll('th');
+            ths.forEach(th => headers.push(th.textContent));
+            
+            data.push(headers);
+            
+            // Obtener datos de las filas
+            for (let i = 1; i < rows.length; i++) {
+                const row = [];
+                const tds = rows[i].querySelectorAll('td');
+                
+                tds.forEach(td => {
+                    row.push(td.textContent);
+                });
+                
+                data.push(row);
+            }
+            
+            // Crear libro de Excel
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, 'Reporte_VetCare');
+            
+            // Descargar el archivo
+            const fecha = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `Reporte_VetCare_${fecha}.xlsx`);
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar datos iniciales si no existen
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                saveData(initialData);
+            }
+            
+            // Login
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if (username === 'admin' && password === 'admin') {
+                    document.getElementById('login-page').classList.add('d-none');
+                    document.getElementById('dashboard-page').classList.remove('d-none');
+                    
+                    // Actualizar dashboard
+                    updateDashboardStats();
+                    initActivityChart();
+                } else {
+                    alert('Usuario o contraseña incorrectos');
+                }
+            });
+            
+            // Navegación
+            document.querySelectorAll('[data-page]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage(this.getAttribute('data-page'));
+                    
+                    // Ocultar sidebar en móviles después de hacer clic
+                    if (window.innerWidth < 992) {
+                        document.querySelector('.sidebar').classList.remove('active');
+                    }
+                });
+            });
+            
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('dashboard-page').classList.add('d-none');
+                document.getElementById('login-page').classList.remove('d-none');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            });
+            
+            // Formularios
+            document.getElementById('form-mascota').addEventListener('submit', guardarMascota);
+            document.getElementById('form-cliente').addEventListener('submit', guardarCliente);
+            document.getElementById('form-cita').addEventListener('submit', guardarCita);
+            document.getElementById('form-receta').addEventListener('submit', guardarReceta);
+            
+            // Botones de cancelar
+            document.getElementById('cancel-mascota-form').addEventListener('click', function() {
+                document.getElementById('form-mascota').reset();
+                document.getElementById('form-mascota').onsubmit = guardarMascota;
+                document.querySelector('#form-mascota button[type="submit"]').innerHTML = '<i class="fas fa-save me-2"></i> Guardar Mascota';
+                document.querySelector('#form-mascota button[type="submit"]').classList.remove('btn-warning');
+                document.querySelector('#form-mascota button[type="submit"]').classList.add('btn-primary');
+                this.style.display = 'none';
+            });
+            
+            document.getElementById('cancel-cliente-form').addEventListener('click', function() {
+                document.getElementById('form-cliente').reset();
+                document.getElementById('form-cliente').onsubmit = guardarCliente;
+                document.querySelector('#form-cliente button[type="submit"]').innerHTML = '<i class="fas fa-save me-2"></i> Guardar Cliente';
+                document.querySelector('#form-cliente button[type="submit"]').classList.remove('btn-warning');
+                document.querySelector('#form-cliente button[type="submit"]').classList.add('btn-primary');
+                this.style.display = 'none';
+            });
+            
+            document.getElementById('cancel-cita-form').addEventListener('click', function() {
+                document.getElementById('form-cita').reset();
+                document.getElementById('form-cita').onsubmit = guardarCita;
+                document.querySelector('#form-cita button[type="submit"]').innerHTML = '<i class="fas fa-save me-2"></i> Programar Cita';
+                document.querySelector('#form-cita button[type="submit"]').classList.remove('btn-warning');
+                document.querySelector('#form-cita button[type="submit"]').classList.add('btn-primary');
+                this.style.display = 'none';
+            });
+            
+            // Botones de acción rápida
+            document.getElementById('add-mascota-btn').addEventListener('click', function() {
+                showPage('mascotas');
+            });
+            
+            document.getElementById('add-cita-btn').addEventListener('click', function() {
+                showPage('citas');
+            });
+            
+            // Botón de imprimir receta
+            document.getElementById('btn-imprimir-receta').addEventListener('click', generarReceta);
+            
+            // Botón de refrescar dashboard
+            document.getElementById('refresh-dashboard').addEventListener('click', function() {
+                updateDashboardStats();
+            });
+            
+            // Toggle sidebar en móviles
+            document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.toggle('active');
+            });
+            
+            // Cargar selects necesarios
+            loadClientesForSelect('mascota-duenio');
+            loadMascotasForSelect('cita-mascota');
+            loadMascotasForSelect('receta-mascota');
+            
+            // Establecer fecha actual en dashboard
+            document.getElementById('dashboard-date').value = new Date().toISOString().split('T')[0];
+            
+            // Eventos del módulo de reportes
+            document.getElementById('generar-reporte').addEventListener('click', function(e) {
+                e.preventDefault();
+                generarReporteConFiltros();
+            });
+            
+            document.getElementById('exportar-reporte').addEventListener('click', exportarReporteExcel);
+            
+            // Establecer fechas por defecto en reportes (últimos 30 días)
+            const fechaFin = new Date();
+            const fechaInicio = new Date();
+            fechaInicio.setDate(fechaInicio.getDate() - 30);
+            
+            document.getElementById('reporte-fecha-inicio').value = fechaInicio.toISOString().split('T')[0];
+            document.getElementById('reporte-fecha-fin').value = fechaFin.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
